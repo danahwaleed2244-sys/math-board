@@ -630,7 +630,7 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
         <details class="lab" data-g="3"><summary>حل نظام من معادلتين خطيتين</summary><div class="lb">
           <button class="primary ins" id="l3SyIns">＋ نظام من معادلتين</button>
           <div class="seg" id="l3SyMt"><button data-m="g">بيانياً</button><button data-m="s">بالتعويض</button><button data-m="e">بالحذف</button></div>
-          <div class="seg"><button id="l3SyNw">نظام آخر</button><button id="l3SyRn">نظام عشوائي 🎲</button></div>
+          <div class="seg"><button id="l3SyNw">نظام آخر</button></div><div class="seg"><button id="l3SyR1">حل وحيد 🎲</button><button id="l3SyR0">لا يوجد حل 🎲</button><button id="l3SyR2">عدد لا نهائي 🎲</button></div>
         </div></details>
         <label class="chk"><input type="checkbox" id="labQ"> وضع السؤال: إخفاء الإجابات في البطاقة</label>
       </section>
@@ -1827,8 +1827,17 @@ var SYS_P=[
  {E:[[1,1,2,'ص = −س + ٢'],[2,2,4,'٢س + ٢ص = ٤']],sol:null,ty:2,
   s:['عوّضي −س + ٢ بدلاً من ص في المعادلة الثانية:','٢س + ٢(−س + ٢) = ٤','٤ = ٤  عبارة صحيحة دائماً ✓'],
   e:['اضربي المعادلة الأولى (س + ص = ٢) في ٢:','٢س + ٢ص = ٤','وهي نفس المعادلة الثانية ← المستقيمان متطابقان']}];
-function sysCustom(c){const {m1,b1,m2,b2}=c,x=(b2-b1)/(m1-m2),y=m1*x+b1,L1=lineStr(m1,b1),L2=lineStr(m2,b2);const r1=termsStr([[m1,'س'],[b1,'']]),r2=termsStr([[m2,'س'],[b2,'']]);
+function sysCustom(c){if(c.m1===c.m2)return sysSpecial(c);const {m1,b1,m2,b2}=c,x=(b2-b1)/(m1-m2),y=m1*x+b1,L1=lineStr(m1,b1),L2=lineStr(m2,b2);const r1=termsStr([[m1,'س'],[b1,'']]),r2=termsStr([[m2,'س'],[b2,'']]);
  return {E:[[-m1,1,b1,L1],[-m2,1,b2,L2]],sol:[x,y],s:['المعادلتان محلولتان بالنسبة لـ ص؛ ساوي بين الطرفين:',r1+' = '+r2,termsStr([[m1-m2,'س']])+' = '+fmt(b2-b1),'س = '+fmt(x)+'  ،  ص = '+fmt(y)],e:['اطرحي المعادلتين لحذف ص:','٠ = '+termsStr([[m1-m2,'س'],[b1-b2,'']]),termsStr([[m1-m2,'س']])+' = '+fmt(b2-b1)+'  ←  س = '+fmt(x),'عوّضي في المعادلة الأولى: ص = '+fmt(y)]}}
+function sysSpecial(c){const {m1,b1,b2}=c,k=c.k||1,L1=lineStr(m1,b1),r1=termsStr([[m1,'س'],[b1,'']]);
+ if(b1!==b2){const L2=lineStr(m1,b2),r2=termsStr([[m1,'س'],[b2,'']]);
+  return {E:[[-m1,1,b1,L1],[-m1,1,b2,L2]],sol:null,ty:0,
+   s:['عوّضي '+r1+' بدلاً من ص في المعادلة الثانية:',r1+' = '+r2,fmt(b1)+' = '+fmt(b2)+'  عبارة خاطئة ✗'],
+   e:['اطرحي المعادلتين لحذف ص:','٠ = '+termsStr([[b1-b2,'']])+'  عبارة خاطئة ✗','الميلان متساويان والمقطعان مختلفان']}}
+ const L2=termsStr([[-k*m1,'س'],[k,'ص']])+' = '+fmt(k*b1);
+ return {E:[[-m1,1,b1,L1],[-k*m1,k,k*b1,L2]],sol:null,ty:2,
+  s:['عوّضي '+r1+' بدلاً من ص في المعادلة الثانية:',termsStr([[-k*m1,'س']])+' + '+dg(k)+'('+r1+') = '+fmt(k*b1),fmt(k*b1)+' = '+fmt(k*b1)+'  عبارة صحيحة دائماً ✓'],
+  e:['اقسمي طرفي المعادلة الثانية على '+dg(k)+':',termsStr([[-m1,'س'],[1,'ص']])+' = '+fmt(b1),'وهي نفس المعادلة الأولى ← المستقيمان متطابقان']}}
 function drawSys(g,it,ghost){const P0=it.cs?sysCustom(it.cs):SYS_P[(it.pi||0)%SYS_P.length],P=it.wr?Object.assign({},P0,{sol:P0.sol?[P0.sol[1],P0.sol[0]]:null,ty:P0.sol?P0.ty:(P0.ty===0?2:0)}):P0,sc=SC(),k=K(),mt=it.mt||'g',n=it.n||0;
  const ln=(E,col,side,dash)=>{if(Math.abs(E[1])<1e-9){fullLine(g,null,E[2]/E[0],col,Math.max(2,3*k),dash);return}const m=-E[0]/E[1],b=E[2]/E[1];fullLine(g,m,b,col,Math.max(2,3*k),dash);lineLabel(g,m,b,E[3],col,side)};
  ln(P.E[0],C3.b,1);ln(P.E[1],C3.o,-1,P.ty===2);
@@ -1874,7 +1883,7 @@ function lab3Unpack(x,it,cl,pt){const f=v=>typeof v==='number'&&isFinite(v);cons
  if(k==='si')it.tp=!!x.tp;
  if(k==='pp')it.mode=x.mode==='per'?'per':'par';
  if(k==='cmp')it.c=x.c==='أو'?'أو':'و';
- if(k==='sys'){it.mt=['g','s','e'].includes(x.mt)?x.mt:'g';const c=x.cs;it.cs=c&&['m1','b1','m2','b2'].every(q=>typeof c[q]==='number'&&isFinite(c[q])&&Math.abs(c[q])<40)&&c.m1!==c.m2?{m1:c.m1,b1:c.b1,m2:c.m2,b2:c.b2}:null}return it}
+ if(k==='sys'){it.mt=['g','s','e'].includes(x.mt)?x.mt:'g';const c=x.cs;it.cs=c&&['m1','b1','m2','b2'].every(q=>typeof c[q]==='number'&&isFinite(c[q])&&Math.abs(c[q])<40)?{m1:c.m1,b1:c.b1,m2:c.m2,b2:c.b2,k:typeof c.k==='number'&&c.k>=1&&c.k<=5?c.k:undefined}:null}return it}
 function bindLabs3(){const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};const ins=(id,k,fn)=>on(id,()=>{const it=labInsert(k);if(fn&&it){fn(it);changed()}});
  const step=(k,f)=>{const it=labGet(k);LABA.delete(it);pushHist();f(it);it.rv=0;changed();return it};
  const fade=it=>labAnim(it,850,(t,st)=>{st.t=easeL(t)},()=>{LABA.delete(it);it.pv=null;draw()});
@@ -1924,7 +1933,11 @@ function bindLabs3(){const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};const
  ins('l3CmIns','cmp');on('l3CmNx',()=>step('cmp',it=>{it.pi=((it.pi||0)+1)%CMP_P.length;it.c=CMP_P[it.pi].c}));on('l3CmC',()=>step('cmp',it=>{it.c=(it.c||CMP_P[(it.pi||0)%CMP_P.length].c)==='و'?'أو':'و'}));
  /* systems */
  ins('l3SyIns','sys');on('l3SyNw',()=>step('sys',it=>{it.cs=null;it.pi=((it.pi||0)+1)%SYS_P.length;it.n=0}));
- on('l3SyRn',()=>step('sys',it=>{const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let m1,m2,x,y;do{m1=r(-3,3);m2=r(-3,3);x=r(-5,5);y=r(-5,6)}while(m1===m2||(x===0&&y===0)||Math.abs(y-m1*x)>8||Math.abs(y-m2*x)>8||(m1===0&&y===0)||(m2===0&&y===0));it.cs={m1,b1:y-m1*x,m2,b2:y-m2*x};it.n=0}));
+ const sysR1=it=>{const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let m1,m2,x,y;do{m1=r(-3,3);m2=r(-3,3);x=r(-5,5);y=r(-5,6)}while(m1===m2||(x===0&&y===0)||Math.abs(y-m1*x)>8||Math.abs(y-m2*x)>8||(m1===0&&y===0)||(m2===0&&y===0));it.cs={m1,b1:y-m1*x,m2,b2:y-m2*x};it.n=0};
+ on('l3SyRn',()=>step('sys',sysR1));on('l3SyR1',()=>step('sys',sysR1));
+ const rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ on('l3SyR0',()=>step('sys',it=>{let m,b1,b2;do{m=rr(-3,3);b1=rr(-5,6);b2=rr(-5,6)}while(b1===b2||Math.abs(b1-b2)<2||(m===0&&(b1===0||b2===0)));it.cs={m1:m,b1,m2:m,b2};it.n=0}));
+ on('l3SyR2',()=>step('sys',it=>{let m,b,k;do{m=rr(-3,3);b=rr(-4,5);k=rr(2,3)}while(m===0||Math.abs(k*b)>12||Math.abs(k*m)>9);it.cs={m1:m,b1:b,m2:m,b2:b,k};it.n=0}));
  $$('#l3SyMt button').forEach(b=>b.onclick=()=>step('sys',it=>{it.mt=b.dataset.m;it.n=0}));
  on('l3SySt',()=>step('sys',it=>{const P=SYS_P[(it.pi||0)%SYS_P.length],mx=it.mt==='g'||!it.mt?1:(it.mt==='s'?P.s:P.e).length;if((it.n||0)>=mx){toast('اكتمل الحل ✓');return}it.n=(it.n||0)+1}));
 }
@@ -3152,7 +3165,8 @@ bindLabs2();bindLabs3();bindLabs7();
  /* written-answer question: what to ask and the key, per lesson */
  const PR=(x,y)=>'('+fmt(x)+'، '+fmt(y)+')',NUM=v=>{const f=q3(v);if(f&&f[1]>1){const t=dg(Math.abs(f[0]))+'/'+dg(f[1]);return v<0?'\u200F\u202D'+t+'−\u202C\u200F':t}return fmt(Math.round(v*100)/100)};
  function qaSpec(it){const k=it.k;
-  if(k==='sys'){const P=it.cs?sysCustom(it.cs):SYS_P[(it.pi||0)%SYS_P.length];if(!P.sol)return {err:'هذا النظام ليس له حل وحيد — اضغطي «نظام آخر» أو «نظام عشوائي»'};return {key:PR(P.sol[0],P.sol[1]),task:'حدّدي حل النظام من التمثيل البياني (نقطة تقاطع المستقيمين)، واكتبيه على صورة زوج مرتّب (س، ص)',prep:it=>{it.mt='g';it.n=0}}}
+  if(k==='sys'){const P=it.cs?sysCustom(it.cs):SYS_P[(it.pi||0)%SYS_P.length];const TK='حدّدي حل النظام من التمثيل البياني. إذا كان له حل واحد اكتبيه زوجاً مرتّباً (س، ص)، وإذا لم يكن له حل اكتبي: لا يوجد حل، وإذا كان له عدد لا نهائي من الحلول اكتبي: عدد لا نهائي';
+   if(!P.sol)return {key:P.ty===0?'لا يوجد حل|لا يوجد|لا حل|ليس له حل|لايوجد حل':'عدد لا نهائي|عدد لا نهائي من الحلول|لا نهائي|عدد غير منته|ما لا نهاية|جميع الأعداد الحقيقية',task:TK,prep:it=>{it.mt='g';it.n=0}};return {key:PR(P.sol[0],P.sol[1]),task:TK,prep:it=>{it.mt='g';it.n=0}}}
   if(k==='zero'){const Z=ZR_P[(it.pi||0)%ZR_P.length];if(Z[0]===0)return {key:'لا يوجد حل|لا يوجد|لا حل',task:'استعملي التمثيل البياني لحل المعادلة: ما صفر الدالة؟ (إذا لم يكن لها حل اكتبي: لا يوجد حل)',prep:it=>{it.sh=false}};return {key:NUM(-Z[1]/Z[0]),task:'استعملي التمثيل البياني لحل المعادلة: أين يقطع المستقيم محور السينات؟ اكتبي قيمة س',prep:it=>{it.sh=false}}}
   if(k==='slope'){const a=it.p[0].map(W2V),b=it.p[1].map(W2V),dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)<1e-9)return {key:'غير معرف|غير معرّف',task:'أوجدي ميل المستقيم المار بالنقطتين أ ، ب'};return {key:NUM(dy/dx),task:'أوجدي ميل المستقيم المار بالنقطتين أ ، ب (اكتبي الكسر هكذا: ٢/٣)'}}
   if(k==='si'){const m=it.m==null?2:it.m;return {key:NUM(m),task:'ما ميل المستقيم المرسوم؟ (اكتبي الكسر هكذا: ١/٢)',prep:it=>{it.tp=false}}}
