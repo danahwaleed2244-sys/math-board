@@ -335,6 +335,8 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
 .scard .ans{direction:rtl;unicode-bidi:isolate;font-size:19px;font-weight:800;text-align:center;padding:4px 2px;color:#1d2433;background:#f4f7fc;border-radius:8px;margin-top:6px;word-break:break-word}
 .ent .ea{direction:rtl;unicode-bidi:isolate;font-size:15px;font-weight:800;text-align:center;background:#f4f7fc;border-radius:6px;padding:3px;margin-top:4px}
 
+
+.clsRow{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.clsRow label{font-weight:700;font-size:14px}.clsRow select,.clsRow input{font:inherit;font-size:15px;padding:7px 8px;border:2px solid #dbe5f2;border-radius:9px;background:#fff;min-width:110px;flex:1;-webkit-user-select:text;user-select:text}
 #ctMenu{position:fixed;inset:0;z-index:58}#ctMenu .ctm{position:absolute;top:96px;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.25);padding:8px;width:min(360px,92vw);display:flex;flex-direction:column;gap:4px}
 #ctMenu .ctm button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;text-align:right;border:0;background:#f6f8fc;border-radius:11px;padding:9px 10px;font-size:22px;cursor:pointer;align-items:center}#ctMenu .ctm button b{font-size:15.5px}#ctMenu .ctm button small{grid-column:2;font-size:12px;color:#6b7588}#ctMenu .ctm button:hover{background:#eaf1ff}
 .cto{z-index:59;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.55)}.cto.hidden{display:none}
@@ -754,7 +756,9 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
   <button data-ct="names">📝 <b>أسماء طالبات الفصل</b><small>للعجلة في الحصة الحضورية</small></button>
 </div></div>
 <div id="namesOv" class="ovl cto hidden"><div class="ctbox"><div class="dh">📝 أسماء طالبات الفصل</div>
-  <div class="muted small">اكتبي كل اسم في سطر. تُستعمل في عجلة الأسماء عندما لا تكون هناك طالبات متصلات (الحصة الحضورية).</div>
+  <div class="muted small">لكل فصل قائمته. اكتبي كل اسم في سطر (أو الصقي الأسماء من كشف نور أو Excel). تُستعمل في عجلة الأسماء في الحصة الحضورية.</div>
+  <div class="clsRow"><label>الفصل</label><select id="clsSel"></select><button class="btn2" id="clsAdd">＋ فصل جديد</button></div>
+  <div class="clsRow"><label>اسم الفصل</label><input id="clsName" placeholder="مثل: ٢/١" maxlength="20"><button class="btn2" id="clsDel" style="color:#c92a2a">🗑️ حذف الفصل</button></div>
   <textarea id="namesTx" rows="10" placeholder="سارة&#10;نورة&#10;ريم"></textarea><div class="muted small" id="namesCnt"></div>
   <div class="ctrow"><button class="primary" id="namesSave" style="width:auto;padding:10px 26px">حفظ ✓</button><button class="btn2" id="namesClose">إغلاق ✕</button></div></div></div>
 <div id="tmOv" class="ovl cto hidden"><div class="tmbox">
@@ -782,7 +786,7 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
   <div id="cert"></div></div></div>
 <!-- ===== Teacher dashboard ===== -->
 <div id="nkOv" class="ovl hidden"><div class="nkbox"><div class="lg">⚠️</div><h3>لم تحددي الإجابة الصحيحة</h3><p>سيكون التصحيح <b>يدوياً</b>: تضعين ✓ أو ✗ لكل طالبة بنفسك.</p><div class="nkb"><button class="primary" id="nkSet">✅ حددي الإجابة الآن</button><button class="btn2" id="nkGo">ابدئي بتصحيح يدوي ▶</button></div></div></div>
-<div id="wheelOv" class="ovl hidden"><div class="wbox"><div class="dh" id="wheelTtl">🎡 عجلة الأسماء</div><div class="muted small" id="wheelSrc"></div><canvas id="wheelCv" width="760" height="760"></canvas><div id="wheelRes"></div>
+<div id="wheelOv" class="ovl hidden"><div class="wbox"><div class="dh" id="wheelTtl">🎡 عجلة الأسماء</div><div class="muted small" id="wheelSrc"></div><div id="wheelClsRow" class="clsRow hidden" style="justify-content:center"><label>الفصل</label><select id="wheelCls"></select></div><canvas id="wheelCv" width="760" height="760"></canvas><div id="wheelRes"></div>
   <label class="chk" style="justify-content:center"><input type="checkbox" id="wheelEx" checked> لا تكرّري من اختيرت</label>
   <button class="primary" id="wheelSpin">أديري العجلة 🎡</button> <button class="btn2" id="wheelReset">إعادة الأسماء</button> <button class="btn2" id="wheelEd">✏️ أسماء الفصل</button><div id="wheelStepRow" class="hidden" style="margin-top:8px"><button class="primary green" id="wheelStep">اكشفي الخطوة التالية للتحقق ←</button></div> <button class="btn2" id="wheelClose">إغلاق ✕</button></div></div>
 <div id="dash" class="ovl hidden">
@@ -3414,10 +3418,13 @@ $('#bonGo').onclick=()=>{pushHist();page().items.forEach(i=>{if(!i.b){i.m1=1;i.l
 $('#bonNo').onclick=()=>{SP.bonG=SP.g;SP.bonOn=false;saveSP();updXtra()};
 /* wheel of names */
 let WH={names:[],ex:new Set(),ang:0,spin:false};
-function classNames(){return (store.get('mb_class',[])||[]).map(s=>cleanS(String(s),40).trim()).filter(Boolean)}
+function clsData(){let d=store.get('mb_classes',null);if(!d||!Array.isArray(d.list)){const old=store.get('mb_class',[])||[];d={list:old.length?[{n:'فصلي',names:old}]:[],cur:0}}if(!(d.cur>=0&&d.cur<d.list.length))d.cur=0;return d}
+function clsSave(d){store.set('mb_classes',d)}
+function classNames(){const d=clsData(),c=d.list[d.cur];return c?(c.names||[]).map(s=>cleanS(String(s),40).trim()).filter(Boolean):[]}
+function fillClsSel(sel,d){sel.innerHTML='';d.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(c.n||('فصل '+dg(i+1)))+' ('+dg((c.names||[]).length)+')';sel.appendChild(o)});sel.value=String(d.cur)}
 function wheelAll(){const live=[...T.players.values()].filter(p=>p.online!==false||p.demo).map(p=>p.a+' '+p.n);WH.src=live.length?'live':'class';return live.length?live:classNames()}
 function wheelNames(){return wheelAll().filter(n=>!($('#wheelEx').checked&&WH.ex.has(n)))}
-function wheelSrcTxt(){const all=wheelAll();$('#wheelSrc').textContent=WH.src==='live'?'الأسماء: الطالبات المتصلات الآن':(all.length?'الأسماء: قائمة طالبات الفصل ('+dg(all.length)+')':'')}
+function wheelSrcTxt(){wheelAll();const d=clsData();$('#wheelSrc').textContent=WH.src==='live'?'الأسماء: الطالبات المتصلات الآن':'';const r=$('#wheelClsRow');r.classList.toggle('hidden',WH.src==='live'||!d.list.length);if(d.list.length)fillClsSel($('#wheelCls'),d)}
 function openWheel(step){WH.step=!!step;WH.names=wheelNames();$('#wheelTtl').textContent=step?'🎡 من تتوقّع الخطوة التالية؟':'🎡 عجلة الأسماء';$('#wheelStepRow').classList.add('hidden');wheelSrcTxt();$('#wheelRes').textContent=WH.names.length?'':(WH.src==='live'?'':'لا توجد أسماء بعد — اضغطي «✏️ أسماء الفصل» واكتبيها مرة واحدة');$('#wheelOv').classList.remove('hidden');drawWheel()}
 function drawWheel(){const cv=$('#wheelCv'),g=cv.getContext('2d'),W2=cv.width,R=W2/2-14,c=W2/2,N=WH.names;g.clearRect(0,0,W2,W2);
  if(!N.length){g.fillStyle='#6b7588';g.font='bold 34px Tahoma';g.textAlign='center';g.fillText('لا توجد أسماء',c,c);return}
@@ -3442,10 +3449,20 @@ $('#wheelSpin').onclick=()=>{if(WH.spin)return;WH.names=wheelNames();if(!WH.name
  $('#ctBtn').onclick=()=>{commitText();showO('ctMenu')};$('#ctMenu').onclick=e=>{if(e.target.id==='ctMenu')hideO('ctMenu')};
  $$('#ctMenu [data-ct]').forEach(b=>b.onclick=()=>{hideO('ctMenu');const k=b.dataset.ct;if(k==='wheel')openWheel(false);else if(k==='timer')openTimer();else if(k==='vote')openVote();else if(k==='honor')openHonor();else openNames()});
  /* names */
- window.openNames=function(){$('#namesTx').value=classNames().join('\n');cnt();showO('namesOv')};
- const cnt=()=>{const n=$('#namesTx').value.split('\n').map(s=>s.trim()).filter(Boolean).length;$('#namesCnt').textContent=n?'عدد الأسماء: '+dg(n):''};
- $('#namesTx').oninput=cnt;$('#namesClose').onclick=()=>hideO('namesOv');
- $('#namesSave').onclick=()=>{const L=[...new Set($('#namesTx').value.split('\n').map(s=>cleanS(s,40).trim()).filter(Boolean))].slice(0,60);store.set('mb_class',L);hideO('namesOv');toast('حُفظت '+dg(L.length)+' أسماء ✓');if(!$('#wheelOv').classList.contains('hidden')){WH.ex.clear();WH.names=wheelNames();wheelSrcTxt();$('#wheelRes').textContent='';drawWheel()}};
+ let ED=null;
+ const parseNames=t=>[...new Set(String(t).split(/\r?\n/).map(l=>{const cs=l.split('\t').map(c=>c.trim()).filter(c=>/[ء-يa-zA-Z]/.test(c));let v=cs.length?cs.sort((a,b)=>b.length-a.length)[0]:'';return cleanS(v.replace(/^[\s\d٠-٩.\-–)(]+/,''),40).trim()}).filter(Boolean))].slice(0,60);
+ const edStore=()=>{if(!ED||!ED.list[ED.cur])return;ED.list[ED.cur].n=cleanS($('#clsName').value,20).trim();ED.list[ED.cur].names=parseNames($('#namesTx').value)};
+ const edShow=()=>{if(!ED.list.length)ED.list.push({n:'',names:[]});const c=ED.list[ED.cur];fillClsSel($('#clsSel'),ED);$('#clsName').value=c.n||'';$('#namesTx').value=(c.names||[]).join('\n');cnt()};
+ window.openNames=function(){ED=clsData();edShow();showO('namesOv')};
+ const cnt=()=>{const n=parseNames($('#namesTx').value).length;$('#namesCnt').textContent=n?'عدد الأسماء: '+dg(n):''};
+ $('#namesTx').oninput=()=>{cnt();$('#clsName').oninput()};$('#namesClose').onclick=()=>hideO('namesOv');
+ $('#clsSel').onchange=()=>{edStore();ED.cur=+$('#clsSel').value;edShow()};
+ $('#clsName').oninput=()=>{edStore();const o=$('#clsSel').options[ED.cur];if(o)o.textContent=(ED.list[ED.cur].n||('فصل '+dg(ED.cur+1)))+' ('+dg(ED.list[ED.cur].names.length)+')'};
+ $('#clsAdd').onclick=()=>{edStore();if(ED.list.length>=12){toast('الحد ١٢ فصلاً');return}ED.list.push({n:'',names:[]});ED.cur=ED.list.length-1;edShow();$('#clsName').focus()};
+ $('#clsDel').onclick=()=>{const c=ED.list[ED.cur];if(!c)return;if((c.names||[]).length&&!confirm('حذف فصل «'+(c.n||'بدون اسم')+'» وأسمائه؟'))return;ED.list.splice(ED.cur,1);ED.cur=Math.max(0,ED.cur-1);edShow()};
+ $('#namesSave').onclick=()=>{edStore();ED.list=ED.list.filter(c=>c.n||(c.names||[]).length);ED.list.forEach((c,i)=>{if(!c.n)c.n='فصل '+dg(i+1)});if(ED.cur>=ED.list.length)ED.cur=0;clsSave(ED);hideO('namesOv');const c=ED.list[ED.cur];toast(c?'حُفظ فصل '+c.n+' ('+dg(c.names.length)+' طالبة) ✓':'حُفظ ✓');
+  if(!$('#wheelOv').classList.contains('hidden')){WH.ex.clear();WH.names=wheelNames();wheelSrcTxt();$('#wheelRes').textContent='';drawWheel()}};
+ $('#wheelCls').onchange=()=>{const d=clsData();d.cur=+$('#wheelCls').value;clsSave(d);WH.ex.clear();WH.names=wheelNames();$('#wheelRes').textContent='';drawWheel()};
  /* timer */
  const TM={tot:120,left:120,end:0,run:false,iv:null,done:false};
  const mmss=s=>{s=Math.max(0,Math.ceil(s));return dg(String(Math.floor(s/60)).padStart(2,'0'))+':'+dg(String(s%60).padStart(2,'0'))};
@@ -3549,10 +3566,10 @@ function onTeacherSignedIn(u){FUSER=u;UID=u.uid;DB=fdb;RS.canWrite=true;if(!ROOM
  $('#signOutBtn').classList.remove('hidden');$('#signOutBtn').title=u.email||'';
  viewLab(UID);watchLabs();renderKind();restoreHost();renderDash();renderRS();
  $('#authBox').classList.add('hidden');const cb=authPending;authPending=null;if(cb)cb()}
-let FBTRY=0,fbOnl=0;
+let FBTRY=0,fbOnl=0;document.addEventListener('pointerdown',()=>{window.__mbTouched=1},{capture:true,once:true});
 async function fbBoot(wantStudent){FBMODE=true;SHARE_URL=location.origin+location.pathname+'#student';
  try{await loadFB()}catch(e){console.warn(e);roomReady=true;setConn('off');const RK='mb_fbre';let rr=[];try{rr=JSON.parse(sessionStorage.getItem(RK)||'[]').filter(x=>Date.now()-x<300000)}catch(e2){}const rel=()=>{try{save()}catch(e3){}location.reload()};if(!fbOnl){fbOnl=1;window.addEventListener('online',rel,{once:true})}
- if(rr.length<3&&navigator.onLine!==false){rr.push(Date.now());try{sessionStorage.setItem(RK,JSON.stringify(rr))}catch(e2){}FBTRY=1;setTimeout(rel,2500)}else{FBTRY=9;toast('تعذّر الاتصال بالخادم — اضغطي الشريط الأصفر لإعادة المحاولة')}if(S.student)studentRender();try{renderDash()}catch(e){}return}FBTRY=0;
+ if(rr.length<3&&navigator.onLine!==false&&!window.__mbTouched){rr.push(Date.now());try{sessionStorage.setItem(RK,JSON.stringify(rr))}catch(e2){}FBTRY=1;setTimeout(()=>{if(window.__mbTouched){FBTRY=9;try{renderDash()}catch(e4){}toast('تعذّر الاتصال بالخادم — اضغطي الشريط الأصفر في «تحدي الصف» لإعادة المحاولة');return}rel()},2500)}else{FBTRY=9;toast('تعذّر الاتصال بالخادم — اضغطي الشريط الأصفر لإعادة المحاولة')}if(S.student)studentRender();try{renderDash()}catch(e){}return}FBTRY=0;
  if(wantStudent){try{try{if(FA.authStateReady)await FA.authStateReady()}catch(e2){}const cur=FA.currentUser;FUSER=cur?cur:(await F.signInAnonymously(FA)).user}catch(e){console.warn(e);roomReady=true;studentRender();return}
   ROOM=makeStudentRoom();attachRoom();roomReady=true;if(SP.pin)ROOM.watch(SP.pin);studentRender();return}
  roomReady=true;F.onAuthStateChanged(FA,u=>{if(u&&!u.isAnonymous)onTeacherSignedIn(u)});
