@@ -3028,7 +3028,7 @@ $('#turnEnd').onclick=()=>{if(!DV)return;page().items.forEach(i=>delete i.b);con
 
 /* --- subscriptions --- */
 function viewLab(uid){if(!DB||!uid||RS.view===uid)return;RS.view=uid;if(RS.unsubL)RS.unsubL();if(RS.unsubS)RS.unsubS();RS.lab=null;RS.sessions=[];RS.loaded=false;RS.exp=null;RS.edit=false;
- RS.unsubL=DB.doc(labPath(uid)).onSnapshot(sn=>{RS.lab=sn.exists?sn.data():null;if(uid===UID&&sn.exists)RS.myLab=RS.lab;renderRS()},e=>console.warn(e));
+ RS.unsubL=DB.doc(labPath(uid)).onSnapshot(sn=>{RS.lab=sn.exists?sn.data():null;if(uid===UID&&sn.exists)RS.myLab=RS.lab;if(uid===UID)clsPull(RS.lab);renderRS()},e=>console.warn(e));
  RS.unsubS=DB.collection(labPath(uid)+'/sessions').onSnapshot(q=>{RS.sessions=q.docs.map(d=>Object.assign({id:d.id},d.data()));RS.loaded=true;renderRS();try{renderHonor()}catch(e){}},e=>{RS.loaded=true;renderRS()});renderRS()}
 let labsUnsub=null;function watchLabs(){if(!DB||labsUnsub)return;labsUnsub=DB.collection('labs').onSnapshot(q=>{RS.labs=q.docs.map(d=>Object.assign({id:d.id},d.data()));
  if(!RS.view||(RS.view===UID&&!RS.lab&&RS.labs.length&&!RS.labs.some(l=>l.id===UID)))viewLab(RS.labs.length===1?RS.labs[0].id:(RS.view||UID));renderRS()},e=>{})}
@@ -3419,7 +3419,9 @@ $('#bonNo').onclick=()=>{SP.bonG=SP.g;SP.bonOn=false;saveSP();updXtra()};
 /* wheel of names */
 let WH={names:[],ex:new Set(),ang:0,spin:false};
 function clsData(){let d=store.get('mb_classes',null);if(!d||!Array.isArray(d.list)){const old=store.get('mb_class',[])||[];d={list:old.length?[{n:'فصلي',names:old}]:[],cur:0}}if(!(d.cur>=0&&d.cur<d.list.length))d.cur=0;return d}
-function clsSave(d){store.set('mb_classes',d)}
+function clsSave(d,noSync){d.t=Date.now();store.set('mb_classes',d);if(!noSync)clsPush(d)}
+function clsPush(d){try{if(typeof teacherReady==='function'&&teacherReady())saveLab({classes:{list:d.list.map(c=>({n:c.n||'',names:(c.names||[]).slice(0,60)})),t:d.t||Date.now()}})}catch(e){}}
+function clsPull(lab){try{const loc=clsData(),cl=lab&&lab.classes;if(cl&&Array.isArray(cl.list)&&(cl.t||0)>(loc.t||0)){store.set('mb_classes',{list:cl.list,cur:Math.min(loc.cur||0,Math.max(0,cl.list.length-1)),t:cl.t});if(!$('#wheelOv').classList.contains('hidden')&&WH.src!=='live'){WH.names=wheelNames();wheelSrcTxt();drawWheel()}}else if(loc.list.length&&(!cl||(loc.t||0)>(cl.t||0)))clsPush(loc)}catch(e){console.warn(e)}}
 function classNames(){const d=clsData(),c=d.list[d.cur];return c?(c.names||[]).map(s=>cleanS(String(s),40).trim()).filter(Boolean):[]}
 function fillClsSel(sel,d){sel.innerHTML='';d.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(c.n||('فصل '+dg(i+1)))+' ('+dg((c.names||[]).length)+')';sel.appendChild(o)});sel.value=String(d.cur)}
 function wheelAll(){const live=[...T.players.values()].filter(p=>p.online!==false||p.demo).map(p=>p.a+' '+p.n);WH.src=live.length?'live':'class';return live.length?live:classNames()}
@@ -3462,7 +3464,7 @@ $('#wheelSpin').onclick=()=>{if(WH.spin)return;WH.names=wheelNames();if(!WH.name
  $('#clsDel').onclick=()=>{const c=ED.list[ED.cur];if(!c)return;if((c.names||[]).length&&!confirm('حذف فصل «'+(c.n||'بدون اسم')+'» وأسمائه؟'))return;ED.list.splice(ED.cur,1);ED.cur=Math.max(0,ED.cur-1);edShow()};
  $('#namesSave').onclick=()=>{edStore();ED.list=ED.list.filter(c=>c.n||(c.names||[]).length);ED.list.forEach((c,i)=>{if(!c.n)c.n='فصل '+dg(i+1)});if(ED.cur>=ED.list.length)ED.cur=0;clsSave(ED);hideO('namesOv');const c=ED.list[ED.cur];toast(c?'حُفظ فصل '+c.n+' ('+dg(c.names.length)+' طالبة) ✓':'حُفظ ✓');
   if(!$('#wheelOv').classList.contains('hidden')){WH.ex.clear();WH.names=wheelNames();wheelSrcTxt();$('#wheelRes').textContent='';drawWheel()}};
- $('#wheelCls').onchange=()=>{const d=clsData();d.cur=+$('#wheelCls').value;clsSave(d);WH.ex.clear();WH.names=wheelNames();$('#wheelRes').textContent='';drawWheel()};
+ $('#wheelCls').onchange=()=>{const d=clsData();d.cur=+$('#wheelCls').value;store.set('mb_classes',d);WH.ex.clear();WH.names=wheelNames();$('#wheelRes').textContent='';drawWheel()};
  /* timer */
  const TM={tot:120,left:120,end:0,run:false,iv:null,done:false};
  const mmss=s=>{s=Math.max(0,Math.ceil(s));return dg(String(Math.floor(s/60)).padStart(2,'0'))+':'+dg(String(s%60).padStart(2,'0'))};
