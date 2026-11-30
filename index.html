@@ -2797,7 +2797,7 @@ function captureBase(){const items=$('#sendBase').checked?page().items.filter(i=
  T.baseEnc=r.arr;T.base=decode(r.arr);T.bg=$('#sendBase').checked?page().bg:'coord';T.sc=$('#sendBase').checked?SC():1;return r.ov}
 function updBaseInfo(){const n=page().items.filter(i=>i.t!=='prot').length;$('#baseSize').textContent=$('#sendBase').checked?(n?`سيصل للطالبات ${dg(n)} شكل من صفحتك الحالية (الصفحة ${dg(S.cur+1)}).`:'صفحتك الحالية فارغة — ستصل الخلفية فقط.'):'ستبدأ الطالبات بصفحة فارغة.'}
 function pageSig(){if(!$('#sendBase').checked)return 'none';return S.cur+'|'+page().bg+'|'+JSON.stringify(page().items.filter(i=>i.t!=='prot').map(i=>i.t==='lab'?labPack(i):[i.t,i.p,i.r,i.s]))}
-function openDash(){commitText();T.open=true;$('#dash').classList.remove('hidden');if(!T.pin){T.pin=store.get('mb_pin',null)||randPin()}store.set('mb_pin',T.pin);if(!T.g){T.g=newG();T.s='lobby';T.started=0;pushHost()}
+function openDash(){if(FBMODE&&!teacherReady()){requireTeacher(()=>openDash());return}commitText();T.open=true;$('#dash').classList.remove('hidden');if(!T.pin){T.pin=store.get('mb_pin',null)||randPin()}store.set('mb_pin',T.pin);if(!T.g){T.g=newG();T.s='lobby';T.started=0;pushHost()}
  if(T.s==='end'&&T.baseSig!==pageSig()){$('#againCh').onclick();toast('جهّزتُ تحدياً جديداً بما في صفحتك الحالية ✓')}
  $('#taskIn').value=T.task;$('#allowTf').checked=T.tf;updBaseInfo();renderKind();if(typeof computeKey==='function')computeKey();renderDash()}
 function closeDash(){T.open=false;$('#dash').classList.add('hidden')}
@@ -3553,7 +3553,7 @@ let FBTRY=0,fbOnl=0;
 async function fbBoot(wantStudent){FBMODE=true;SHARE_URL=location.origin+location.pathname+'#student';
  try{await loadFB()}catch(e){console.warn(e);roomReady=true;setConn('off');const RK='mb_fbre';let rr=[];try{rr=JSON.parse(sessionStorage.getItem(RK)||'[]').filter(x=>Date.now()-x<300000)}catch(e2){}const rel=()=>{try{save()}catch(e3){}location.reload()};if(!fbOnl){fbOnl=1;window.addEventListener('online',rel,{once:true})}
  if(rr.length<3&&navigator.onLine!==false){rr.push(Date.now());try{sessionStorage.setItem(RK,JSON.stringify(rr))}catch(e2){}FBTRY=1;setTimeout(rel,2500)}else{FBTRY=9;toast('تعذّر الاتصال بالخادم — اضغطي الشريط الأصفر لإعادة المحاولة')}if(S.student)studentRender();try{renderDash()}catch(e){}return}FBTRY=0;
- if(wantStudent){try{const cur=FA.currentUser;FUSER=cur&&cur.isAnonymous?cur:(await F.signInAnonymously(FA)).user}catch(e){console.warn(e);roomReady=true;studentRender();return}
+ if(wantStudent){try{try{if(FA.authStateReady)await FA.authStateReady()}catch(e2){}const cur=FA.currentUser;FUSER=cur?cur:(await F.signInAnonymously(FA)).user}catch(e){console.warn(e);roomReady=true;studentRender();return}
   ROOM=makeStudentRoom();attachRoom();roomReady=true;if(SP.pin)ROOM.watch(SP.pin);studentRender();return}
  roomReady=true;F.onAuthStateChanged(FA,u=>{if(u&&!u.isAnonymous)onTeacherSignedIn(u)});
  if(location.hash==='#report'){openRS();if(!teacherReady())requireTeacher(null,'للاطلاع على لوحة البحث الإجرائي سجّلي الدخول بحساب Google الذي أضافته المعلمة.')}}
