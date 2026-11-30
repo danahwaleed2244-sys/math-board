@@ -234,6 +234,7 @@ table.rt td.num{font-variant-numeric:tabular-nums}
 #taskBar .me{margin-right:auto;font-weight:800;white-space:nowrap}
 body.student #rsBtn,body.student #insBtn,body.student #addPg,body.student #delPg,body.student #prevPg,body.student #nextPg,body.student #pageLbl,body.student #classBtn{display:none}
 body.student.notf #tfSec{display:none}
+#tfLesson #tfSec{border:0;padding:0;margin:0;box-shadow:none;background:none}#tfLesson #tfSec>h3{display:none}
 #imgBtn.sentok{background:#e7f7ee;border-color:#9fd9b8;color:#17804f}
 @media (max-width:1100px){.dash-grid{grid-template-columns:1fr}.dcol{position:static}}
 @media (max-width:700px){.copy{display:none}#header .who{display:none}#header .ttl{font-size:16px}}
@@ -364,100 +365,7 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
 
   <div id="main">
     <aside id="side">
-      <section>
-        <h3>الخلفية</h3>
-        <div class="seg" id="bgSeg">
-          <button data-bg="coord">مستوى إحداثي</button>
-          <button data-bg="grid">شبكة تربيعية</button>
-          <button data-bg="small">مربعات صغيرة</button>
-          <button data-bg="dots">نقاط</button>
-          <button data-bg="lined">سطور</button>
-          <button data-bg="nline">خط الأعداد</button>
-          <button data-bg="plain">سادة</button>
-        </div>
-        <div class="row" style="margin:4px 0 2px"><label>قيمة كل مربع على المحاور:</label></div>
-        <div class="seg" id="scSeg"><button data-sc="0.5">½</button><button data-sc="1">١</button><button data-sc="2">٢</button><button data-sc="5">٥</button><button data-sc="10">١٠</button><button data-sc="100">١٠٠</button></div>
-        <div class="seg" id="themeSeg">
-          <button data-th="white">سبورة بيضاء</button>
-          <button data-th="chalk">سبورة خضراء</button>
-          <button data-th="dark">داكنة</button>
-        </div>
-        <label class="chk"><input type="checkbox" id="optSnap" checked> الالتصاق بنقاط الشبكة</label>
-        <label class="chk"><input type="checkbox" id="optLabel" checked> تسمية الرؤوس تلقائياً (أ، ب، ج…)</label>
-        <label class="chk"><input type="checkbox" id="optCoords"> إظهار إحداثيات الرؤوس</label>
-        <label class="chk"><input type="checkbox" id="optFill" checked> تظليل داخل الأشكال</label>
-        <label class="chk"><input type="checkbox" id="optMeas"> إظهار أطوال الأضلاع وقياس الزوايا</label>
-        <label class="chk"><input type="checkbox" id="optArNum" checked> الأرقام العربية (١، ٢، ٣)</label>
-        <label class="chk"><input type="checkbox" id="optArSym" checked> الرموز العربية (س، ص — أ، ب، ج)</label>
-      </section>
 
-      <section>
-        <h3>بيانات المعلمة</h3>
-        <div class="row"><label>اسم المعلمة</label><input id="tNameIn" class="txin" maxlength="40"></div>
-        <div class="row"><label>اسم المدرسة</label><input id="sNameIn" class="txin" maxlength="40"></div>
-        <div class="note">يظهر في أعلى السبورة وعلى صور الطالبات — كل معلمة تكتب اسمها هنا.</div>
-      </section>
-      <section id="tfSec">
-        <h3>التحويلات الهندسية</h3>
-        <div id="selInfo" class="note"></div>
-        <div class="seg" id="tTabs">
-          <button data-t="tr">انسحاب</button>
-          <button data-t="rot">دوران</button>
-          <button data-t="ref">انعكاس</button>
-          <button data-t="dil">تمدد</button>
-        </div>
-
-        <div class="tpane" data-p="tr">
-          <div class="row mv"><input type="number" id="trMH" value="4" min="0" step="1" style="width:70px"><select id="trMHD"><option value="1" selected>وحدات إلى اليمين</option><option value="-1">وحدات إلى اليسار</option></select></div>
-          <div class="row mv"><input type="number" id="trMV" value="2" min="0" step="1" style="width:70px"><select id="trMVD"><option value="1">وحدات إلى الأعلى</option><option value="-1" selected>وحدات إلى الأسفل</option></select></div>
-          <input type="hidden" id="trDx" value="4"><input type="hidden" id="trDy" value="-2">
-        </div>
-
-        <div class="tpane" data-p="rot">
-          <div class="seg" id="rotQuick">
-            <button data-a="90">90°</button><button data-a="180">180°</button><button data-a="270">270°</button><button data-a="45">45°</button>
-          </div>
-          <div class="row"><label>زاوية الدوران (°)</label><input type="number" id="rotA" value="90" step="1"></div>
-          <div class="seg" id="rotDir">
-            <button data-d="ccw">↺ عكس عقارب الساعة</button>
-            <button data-d="cw">↻ مع عقارب الساعة</button>
-          </div>
-          <div class="row"><label>مركز الدوران</label>
-            <select id="rotC"><option value="o">نقطة الأصل (0, 0)</option><option value="p">نقطة أخرى</option></select></div>
-          <div class="row" id="rotCxy"><label>إحداثيات المركز</label>
-            <span><input type="number" id="rotCx" value="0" style="width:58px"> , <input type="number" id="rotCy" value="0" style="width:58px"></span></div>
-        </div>
-
-        <div class="tpane" data-p="ref">
-          <div class="row"><label>محور الانعكاس</label>
-            <select id="refAx">
-              <option value="x">محور السينات</option>
-              <option value="y">محور الصادات</option>
-              <option value="yx">المستقيم ص = س</option>
-              <option value="ynx">المستقيم ص = −س</option>
-              <option value="xk">المستقيم س = ك</option>
-              <option value="yk">المستقيم ص = ك</option>
-            </select></div>
-          <div class="row" id="refKRow"><label>قيمة ك</label><input type="number" id="refK" value="2" step="1"></div>
-        </div>
-
-        <div class="tpane" data-p="dil">
-          <div class="row"><label>معامل التمدد (ك)</label><input type="number" id="dilK" value="2" step="0.5"></div>
-          <div class="row"><label>مركز التمدد</label>
-            <select id="dilC"><option value="o">نقطة الأصل (0, 0)</option><option value="p">نقطة أخرى</option></select></div>
-          <div class="row" id="dilCxy"><label>إحداثيات المركز</label>
-            <span><input type="number" id="dilCx" value="0" style="width:58px"> , <input type="number" id="dilCy" value="0" style="width:58px"></span></div>
-        </div>
-
-        <div class="rule" id="rule"></div>
-        <div class="row"><label>لون الصورة الناتجة</label><input type="color" id="tColor" value="#d93a3a" class="cpick"></div>
-        <label class="chk"><input type="checkbox" id="tAnim" checked> عرض الحركة ببطء (للشرح)</label>
-        <label class="chk"><input type="checkbox" id="tLines" checked> إظهار خطوط الربط والمحور</label>
-        <button class="primary" id="tApply">تطبيق التحويل ▶</button>
-        <button class="btn2" id="tCheck" style="width:100%;margin-top:8px;padding:10px;font-size:14px">🎯 تحقّقي من رسمتي</button>
-        <div class="note" id="tCheckMsg" style="display:none;margin-top:8px"></div>
-        <div class="muted small" style="margin-top:6px;font-size:12px;color:var(--muted)">للتدريب: ارسمي الشكل الأصلي، ثم ارسمي صورته بنفسك بأداة «مضلع»، ثم اختاري التحويل أعلاه واضغطي «تحقّقي».</div>
-      </section>
 
       <section id="labSec">
         <h3>📚 الدروس التفاعلية</h3>
@@ -559,6 +467,69 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
           <div class="seg"><button id="labCxS">الأضلاع الثلاثة</button><button id="labCxA">الزوايا الثلاث</button></div>
           <div class="seg"><button id="labCxGo">كوّني مثلثاً</button><button id="labCxR">أعيدي القطع</button></div>
         </div></details>
+<details class="lab" data-g="2" id="tfLesson"><summary>التحويلات الهندسية (الانسحاب، الانعكاس، الدوران، التمدد)</summary><div class="lb">
+      <section id="tfSec">
+        <h3>التحويلات الهندسية</h3>
+        <div id="selInfo" class="note"></div>
+        <div class="seg" id="tTabs">
+          <button data-t="tr">انسحاب</button>
+          <button data-t="rot">دوران</button>
+          <button data-t="ref">انعكاس</button>
+          <button data-t="dil">تمدد</button>
+        </div>
+
+        <div class="tpane" data-p="tr">
+          <div class="row mv"><input type="number" id="trMH" value="4" min="0" step="1" style="width:70px"><select id="trMHD"><option value="1" selected>وحدات إلى اليمين</option><option value="-1">وحدات إلى اليسار</option></select></div>
+          <div class="row mv"><input type="number" id="trMV" value="2" min="0" step="1" style="width:70px"><select id="trMVD"><option value="1">وحدات إلى الأعلى</option><option value="-1" selected>وحدات إلى الأسفل</option></select></div>
+          <input type="hidden" id="trDx" value="4"><input type="hidden" id="trDy" value="-2">
+        </div>
+
+        <div class="tpane" data-p="rot">
+          <div class="seg" id="rotQuick">
+            <button data-a="90">90°</button><button data-a="180">180°</button><button data-a="270">270°</button><button data-a="45">45°</button>
+          </div>
+          <div class="row"><label>زاوية الدوران (°)</label><input type="number" id="rotA" value="90" step="1"></div>
+          <div class="seg" id="rotDir">
+            <button data-d="ccw">↺ عكس عقارب الساعة</button>
+            <button data-d="cw">↻ مع عقارب الساعة</button>
+          </div>
+          <div class="row"><label>مركز الدوران</label>
+            <select id="rotC"><option value="o">نقطة الأصل (0, 0)</option><option value="p">نقطة أخرى</option></select></div>
+          <div class="row" id="rotCxy"><label>إحداثيات المركز</label>
+            <span><input type="number" id="rotCx" value="0" style="width:58px"> , <input type="number" id="rotCy" value="0" style="width:58px"></span></div>
+        </div>
+
+        <div class="tpane" data-p="ref">
+          <div class="row"><label>محور الانعكاس</label>
+            <select id="refAx">
+              <option value="x">محور السينات</option>
+              <option value="y">محور الصادات</option>
+              <option value="yx">المستقيم ص = س</option>
+              <option value="ynx">المستقيم ص = −س</option>
+              <option value="xk">المستقيم س = ك</option>
+              <option value="yk">المستقيم ص = ك</option>
+            </select></div>
+          <div class="row" id="refKRow"><label>قيمة ك</label><input type="number" id="refK" value="2" step="1"></div>
+        </div>
+
+        <div class="tpane" data-p="dil">
+          <div class="row"><label>معامل التمدد (ك)</label><input type="number" id="dilK" value="2" step="0.5"></div>
+          <div class="row"><label>مركز التمدد</label>
+            <select id="dilC"><option value="o">نقطة الأصل (0, 0)</option><option value="p">نقطة أخرى</option></select></div>
+          <div class="row" id="dilCxy"><label>إحداثيات المركز</label>
+            <span><input type="number" id="dilCx" value="0" style="width:58px"> , <input type="number" id="dilCy" value="0" style="width:58px"></span></div>
+        </div>
+
+        <div class="rule" id="rule"></div>
+        <div class="row"><label>لون الصورة الناتجة</label><input type="color" id="tColor" value="#d93a3a" class="cpick"></div>
+        <label class="chk"><input type="checkbox" id="tAnim" checked> عرض الحركة ببطء (للشرح)</label>
+        <label class="chk"><input type="checkbox" id="tLines" checked> إظهار خطوط الربط والمحور</label>
+        <button class="primary" id="tApply">تطبيق التحويل ▶</button>
+        <button class="btn2" id="tCheck" style="width:100%;margin-top:8px;padding:10px;font-size:14px">🎯 تحقّقي من رسمتي</button>
+        <div class="note" id="tCheckMsg" style="display:none;margin-top:8px"></div>
+        <div class="muted small" style="margin-top:6px;font-size:12px;color:var(--muted)">للتدريب: ارسمي الشكل الأصلي، ثم ارسمي صورته بنفسك بأداة «مضلع»، ثم اختاري التحويل أعلاه واضغطي «تحقّقي».</div>
+      </section>
+</div></details>
 <details class="lab"><summary>التماثل</summary><div class="lb">
           <button class="primary ins" id="labSyIns">＋ شكل للتماثل</button>
           <div class="row"><label>الشكل</label><select id="labSySh">
@@ -636,6 +607,32 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
       </section>
 
       <section>
+        <h3>الخلفية</h3>
+        <div class="seg" id="bgSeg">
+          <button data-bg="coord">مستوى إحداثي</button>
+          <button data-bg="grid">شبكة تربيعية</button>
+          <button data-bg="small">مربعات صغيرة</button>
+          <button data-bg="dots">نقاط</button>
+          <button data-bg="lined">سطور</button>
+          <button data-bg="nline">خط الأعداد</button>
+          <button data-bg="plain">سادة</button>
+        </div>
+        <div class="row" style="margin:4px 0 2px"><label>قيمة كل مربع على المحاور:</label></div>
+        <div class="seg" id="scSeg"><button data-sc="0.5">½</button><button data-sc="1">١</button><button data-sc="2">٢</button><button data-sc="5">٥</button><button data-sc="10">١٠</button><button data-sc="100">١٠٠</button></div>
+        <div class="seg" id="themeSeg">
+          <button data-th="white">سبورة بيضاء</button>
+          <button data-th="chalk">سبورة خضراء</button>
+          <button data-th="dark">داكنة</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="optSnap" checked> الالتصاق بنقاط الشبكة</label>
+        <label class="chk"><input type="checkbox" id="optLabel" checked> تسمية الرؤوس تلقائياً (أ، ب، ج…)</label>
+        <label class="chk"><input type="checkbox" id="optCoords"> إظهار إحداثيات الرؤوس</label>
+        <label class="chk"><input type="checkbox" id="optFill" checked> تظليل داخل الأشكال</label>
+        <label class="chk"><input type="checkbox" id="optMeas"> إظهار أطوال الأضلاع وقياس الزوايا</label>
+        <label class="chk"><input type="checkbox" id="optArNum" checked> الأرقام العربية (١، ٢، ٣)</label>
+        <label class="chk"><input type="checkbox" id="optArSym" checked> الرموز العربية (س، ص — أ، ب، ج)</label>
+      </section>
+      <section>
         <h3>رموز الرياضيات</h3>
         <div class="note">اضغطي على الرمز ثم على السبورة لوضعه، أو اكتبيه داخل مربع النص.</div>
         <div class="syms" id="syms"></div>
@@ -656,6 +653,12 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
           <button id="frontBtn">إلغاء التحديد</button>
         </div>
         <div class="note">بعد التحديد: اضغطي على أي لون لتغيير لون الشكل، واسحبيه لتحريكه.</div>
+      </section>
+      <section>
+        <h3>بيانات المعلمة</h3>
+        <div class="row"><label>اسم المعلمة</label><input id="tNameIn" class="txin" maxlength="40"></div>
+        <div class="row"><label>اسم المدرسة</label><input id="sNameIn" class="txin" maxlength="40"></div>
+        <div class="note">يظهر في أعلى السبورة وعلى صور الطالبات — كل معلمة تكتب اسمها هنا.</div>
       </section>
     </aside>
 
@@ -2875,7 +2878,7 @@ async function tryJoin(){const pin=toW($('#jPin').value.trim()),name=cleanS($('#
  const b=$('#jGo');b.disabled=true;b.textContent='جارٍ التحقق…';if(ROOM.watch)ROOM.watch(pin);let h=findHost(pin);for(let k=0;!h&&k<(ROOM.watch?15:8);k++){await new Promise(r=>setTimeout(r,400));h=findHost(pin)}
  b.disabled=false;b.textContent='التالي ←';if(!h)return fail('الرمز غير صحيح، أو لم تفتح المعلمة التحدي بعد.');if(h.s==='closed')return fail('هذا الرمز انتهى. اكتبي الرمز الظاهر الآن على شاشة المعلمة.');
  if(!(SP.g===h.g&&SP.n===name))Object.assign(SP,{pin,n:name,a:null,g:h.g,sentG:null});SP.pin=pin;sHost=h;sJoined=true;saveSP();if(SP.a)pushPlayer();studentRender()}
-function startStudent(){S.student=true;document.body.classList.add('student');S.pages=[newPage('coord')];S.cur=0;sLoadedG=null;updateUI();draw();
+function startStudent(){S.student=true;try{const tf=$('#tfSec');$('#side').prepend(tf)}catch(e){}document.body.classList.add('student');S.pages=[newPage('coord')];S.cur=0;sLoadedG=null;updateUI();draw();
  if(SP.pin)$('#jPin').value=SP.pin;if(SP.n)$('#jName').value=SP.n;jShow('jStep1');
  if(SP.pin&&SP.n&&SP.g){let n=0;const iv=setInterval(()=>{const h=findHost(SP.pin);if(h&&h.s!=='closed'&&!(h.t&&Date.now()-h.t>20*60e3)){sHost=h;sJoined=true;if(SP.a)pushPlayer();studentRender();clearInterval(iv)}else if(++n>12)clearInterval(iv)},500)}
  studentRender()}
@@ -3196,7 +3199,7 @@ bindLabs2();bindLabs3();bindLabs7();
  const gS=$('#labGr'),lS=$('#labLs');
  GR.forEach(([g,n])=>{const has=ds.some(d=>d.dataset.g===g);const o=document.createElement('option');o.value=g;o.textContent=has?n:n+' (قريباً)';o.disabled=!has;gS.appendChild(o)});
  function fillL(sel){const g=gS.value;lS.innerHTML='<option value="">اختاري الدرس…</option>';ds.forEach((d,i)=>{if(d.dataset.g!==g)return;const o=document.createElement('option');o.value=i;o.textContent=d.dataset.n;lS.appendChild(o)});lS.value=sel!=null&&ds[sel]&&ds[sel].dataset.g===g?String(sel):'';show()}
- function show(){const v=lS.value;ds.forEach((d,i)=>{const on=v!==''&&+v===i;d.classList.toggle('cur',on);d.open=on});$('#labHint').classList.toggle('hidden',v!=='');store.set('mb_lab',{g:gS.value,l:v})}
+ function show(){const v=lS.value;ds.forEach((d,i)=>{const on=v!==''&&+v===i;d.classList.toggle('cur',on);d.open=on});$('#labHint').classList.toggle('hidden',v!=='');const noStep=v===''||(ds[+v]&&ds[+v].id==='tfLesson');document.querySelectorAll('.stepBar,.stepBar2').forEach(e=>e.classList.toggle('hidden',noStep));store.set('mb_lab',{g:gS.value,l:v})}
  const sv=store.get('mb_lab',null);gS.value=sv&&ds.some(d=>d.dataset.g===sv.g)?sv.g:'2';fillL(sv&&sv.l!==''&&sv.l!=null?+sv.l:null);
  gS.onchange=()=>fillL(null);lS.onchange=show})();
 
