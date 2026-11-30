@@ -294,9 +294,10 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
 #bonBan .bt{margin:6px 0 10px;font-size:15px}
 #bonBan button{margin:3px;padding:9px 14px;font-size:15px}
 #nkOv{z-index:62;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.5)}#nkOv.hidden{display:none}.nkbox{background:#fff;border-radius:18px;padding:20px 22px;width:min(420px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.nkbox .lg{font-size:40px}.nkbox h3{margin:6px 0}.nkbox p{margin:6px 0 14px;font-size:15.5px}.nkb{display:flex;flex-direction:column;gap:8px}.nkb button{width:100%;padding:11px;font-size:16px}#keyCard.flash{animation:kfl .5s 3}
-#wheelOv{z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.55)}
+#wheelOv{z-index:60;display:flex;align-items:center;justify-content:center;background:transparent;pointer-events:none;overflow:hidden}#wheelOv .wbox{pointer-events:auto;position:relative}#wheelOv.moved{display:block}#wheelOv.moved .wbox{position:absolute;margin:0}
+.wDrag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#eef3fb;color:#4a5a78;border-radius:12px;padding:7px;margin:-6px -6px 6px;font-size:13.5px;font-weight:700}.wDrag:active{cursor:grabbing;background:#dce7fa}
 #wheelOv.hidden{display:none}
-#wheelOv .wbox{background:#fff;border-radius:20px;padding:16px;text-align:center;width:min(460px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#wheelOv .wbox{background:#fff;border-radius:20px;padding:16px;text-align:center;width:min(460px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06);max-height:96vh;overflow:auto}
 #wheelOv canvas{width:min(380px,82vw);height:min(380px,82vw)}
 #wheelRes{font-size:28px;font-weight:800;min-height:42px;margin:6px 0}
 .scard .sol{font-size:13px;background:#fff8e6;border:1px solid #f0d99a;border-radius:8px;padding:4px 6px;margin-top:6px;direction:rtl;line-height:1.7;word-break:break-word}
@@ -792,7 +793,7 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
   <div id="cert"></div></div></div>
 <!-- ===== Teacher dashboard ===== -->
 <div id="nkOv" class="ovl hidden"><div class="nkbox"><div class="lg">⚠️</div><h3>لم تحددي الإجابة الصحيحة</h3><p>سيكون التصحيح <b>يدوياً</b>: تضعين ✓ أو ✗ لكل طالبة بنفسك.</p><div class="nkb"><button class="primary" id="nkSet">✅ حددي الإجابة الآن</button><button class="btn2" id="nkGo">ابدئي بتصحيح يدوي ▶</button></div></div></div>
-<div id="wheelOv" class="ovl hidden"><div class="wbox"><div class="dh" id="wheelTtl">🎡 عجلة الأسماء</div><div class="muted small" id="wheelSrc"></div><div id="wheelClsRow" class="clsRow hidden" style="justify-content:center"><label>الفصل</label><select id="wheelCls"></select></div><canvas id="wheelCv" width="760" height="760"></canvas><div id="wheelRes"></div>
+<div id="wheelOv" class="ovl hidden"><div class="wbox"><div class="wDrag" id="wheelDrag" title="اسحبي العجلة إلى أي مكان">✥ اسحبي من هنا لتحريك العجلة</div><div class="dh" id="wheelTtl">🎡 عجلة الأسماء</div><div class="muted small" id="wheelSrc"></div><div id="wheelClsRow" class="clsRow hidden" style="justify-content:center"><label>الفصل</label><select id="wheelCls"></select></div><canvas id="wheelCv" width="760" height="760"></canvas><div id="wheelRes"></div>
   <label class="chk" style="justify-content:center"><input type="checkbox" id="wheelEx" checked> لا تكرّري من اختيرت</label>
   <button class="primary" id="wheelSpin">أديري العجلة 🎡</button> <button class="btn2" id="wheelReset">إعادة الأسماء</button> <button class="btn2" id="wheelEd">✏️ أسماء الفصل</button><div id="wheelStepRow" class="hidden" style="margin-top:8px"><button class="primary green" id="wheelStep">اكشفي الخطوة التالية للتحقق ←</button></div> <button class="btn2" id="wheelClose">إغلاق ✕</button></div></div>
 <div id="dash" class="ovl hidden">
@@ -3438,7 +3439,7 @@ function openWheel(step){WH.step=!!step;WH.names=wheelNames();$('#wheelTtl').tex
 function drawWheel(){const cv=$('#wheelCv'),g=cv.getContext('2d'),W2=cv.width,R=W2/2-14,c=W2/2,N=WH.names;g.clearRect(0,0,W2,W2);
  if(!N.length){g.fillStyle='#6b7588';g.font='bold 34px Tahoma';g.textAlign='center';g.fillText('لا توجد أسماء',c,c);return}
  const seg=2*Math.PI/N.length;N.forEach((n,i)=>{const a0=WH.ang+i*seg;g.beginPath();g.moveTo(c,c);g.arc(c,c,R,a0,a0+seg);g.closePath();g.fillStyle=MC_COL[i%MC_COL.length];g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();
-  g.save();g.translate(c,c);g.rotate(a0+seg/2);g.fillStyle='#1d2433';g.font='bold '+Math.max(18,Math.min(34,300/N.length+14))+'px Tahoma';g.textAlign='right';g.textBaseline='middle';g.direction='rtl';g.fillText(n.length>16?n.slice(0,16)+'…':n,R-18,0);g.restore()});
+  g.save();g.translate(c,c);const am=a0+seg/2,flip=Math.cos(am)<0;g.rotate(flip?am+Math.PI:am);g.fillStyle='#1d2433';g.font='bold '+Math.max(18,Math.min(34,300/N.length+14))+'px Tahoma';g.textAlign=flip?'left':'right';g.textBaseline='middle';g.direction='rtl';g.fillText(n.length>16?n.slice(0,16)+'…':n,flip?-(R-18):R-18,0);g.restore()});
  g.beginPath();g.arc(c,c,36,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#2f6fde';g.lineWidth=5;g.stroke();
  g.beginPath();g.moveTo(c-22,6);g.lineTo(c+22,6);g.lineTo(c,46);g.closePath();g.fillStyle='#c0392b';g.fill()}
 $('#wheelBtn').onclick=()=>openWheel(false);$('#labWh').onclick=()=>openWheel(true);
@@ -3548,6 +3549,16 @@ function logLocal(){try{const es={};let any=false;for(const pl of T.players.valu
  $('#welGo').onclick=()=>{const t=cleanS($('#welT').value,40).trim(),s=cleanS($('#welS').value,40).trim();if(!t){$('#welT').focus();$('#welT').style.borderColor='#e2493a';return}S.tName=t;S.sName=s;save();updateUI();ov.classList.add('hidden');try{if(teacherReady())saveLab({})}catch(e){}toast('أهلاً أ. '+t+' 🌷')};
  $('#welSkip').onclick=()=>{try{sessionStorage.setItem('mb_welSkip','1')}catch(e){}ov.classList.add('hidden')};
  setTimeout(()=>{try{welCheck()}catch(e){}},900)})();
+
+/* wheel: drag anywhere on the screen so the question behind stays visible */
+(function(){const ov=$('#wheelOv'),box=ov.querySelector('.wbox'),hd=$('#wheelDrag');let st=null;
+ const place=(x,y)=>{const W=window.innerWidth,H=window.innerHeight,bw=box.offsetWidth,bh=box.offsetHeight;x=Math.max(4-bw*.6,Math.min(W-bw*.4,x));y=Math.max(0,Math.min(H-60,y));ov.classList.add('moved');box.style.left=x+'px';box.style.top=y+'px';ov.scrollTop=0;return [x,y]};ov.addEventListener('scroll',()=>{if(ov.classList.contains('moved')&&ov.scrollTop)ov.scrollTop=0});
+ hd.addEventListener('pointerdown',e=>{const r=box.getBoundingClientRect();st={dx:e.clientX-r.left,dy:e.clientY-r.top};place(r.left,r.top);try{hd.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ hd.addEventListener('pointermove',e=>{if(!st)return;place(e.clientX-st.dx,e.clientY-st.dy)});
+ const end=()=>{if(!st)return;st=null;store.set('mb_wpos',[parseFloat(box.style.left),parseFloat(box.style.top)])};hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+ hd.addEventListener('dblclick',()=>{ov.classList.remove('moved');box.style.left=box.style.top='';store.set('mb_wpos',null)});
+ new MutationObserver(()=>{if(!ov.classList.contains('hidden')){const p=store.get('mb_wpos',null);if(p&&isFinite(p[0]))requestAnimationFrame(()=>place(p[0],p[1]))}}).observe(ov,{attributes:true,attributeFilter:['class']});
+})();
 /* ================= FIREBASE MODE (GitHub link) ================= */
 const FBCFG={apiKey:"AIzaSyB1n24itZDfecT1iM4_YpQ8xfJxReoZg3k",authDomain:"math-board-55cd2.firebaseapp.com",projectId:"math-board-55cd2",storageBucket:"math-board-55cd2.firebasestorage.app",messagingSenderId:"80293329573",appId:"1:80293329573:web:ce4253f4563514e1096b4c"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
