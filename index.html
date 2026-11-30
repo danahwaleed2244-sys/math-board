@@ -3430,9 +3430,10 @@ function clsPush(d){try{if(typeof teacherReady==='function'&&teacherReady())save
 function clsPull(lab){try{const loc=clsData(),cl=lab&&lab.classes;if(cl&&Array.isArray(cl.list)&&(cl.t||0)>(loc.t||0)){store.set('mb_classes',{list:cl.list,cur:Math.min(loc.cur||0,Math.max(0,cl.list.length-1)),t:cl.t});if(!$('#wheelOv').classList.contains('hidden')&&WH.src!=='live'){WH.names=wheelNames();wheelSrcTxt();drawWheel()}}else if(loc.list.length&&(!cl||(loc.t||0)>(cl.t||0)))clsPush(loc)}catch(e){console.warn(e)}}
 function classNames(){const d=clsData(),c=d.list[d.cur];return c?(c.names||[]).map(s=>cleanS(String(s),40).trim()).filter(Boolean):[]}
 function fillClsSel(sel,d){sel.innerHTML='';d.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(c.n||('فصل '+dg(i+1)))+' ('+dg((c.names||[]).length)+')';sel.appendChild(o)});sel.value=String(d.cur)}
-function wheelAll(){const live=[...T.players.values()].filter(p=>p.online!==false||p.demo).map(p=>p.a+' '+p.n);WH.src=live.length?'live':'class';return live.length?live:classNames()}
+function wheelLive(){return [...T.players.values()].filter(p=>p.online!==false||p.demo).map(p=>p.a+' '+p.n)}
+function wheelAll(){const live=wheelLive(),d=clsData();const useLive=live.length>0&&(store.get('mb_wsrc','cls')==='live'||!d.list.length);WH.src=useLive?'live':'class';return useLive?live:classNames()}
 function wheelNames(){return wheelAll().filter(n=>!($('#wheelEx').checked&&WH.ex.has(n)))}
-function wheelSrcTxt(){wheelAll();const d=clsData();$('#wheelSrc').textContent=WH.src==='live'?'الأسماء: الطالبات المتصلات الآن':'';const r=$('#wheelClsRow');r.classList.toggle('hidden',WH.src==='live'||!d.list.length);if(d.list.length)fillClsSel($('#wheelCls'),d)}
+function wheelSrcTxt(){wheelAll();const d=clsData(),live=wheelLive();$('#wheelSrc').textContent='';const r=$('#wheelClsRow');r.classList.toggle('hidden',!d.list.length&&!live.length);const sel=$('#wheelCls');fillClsSel(sel,d);if(live.length){const o=document.createElement('option');o.value='live';o.textContent='🟢 الطالبات المتصلات الآن ('+dg(live.length)+')';sel.appendChild(o)}sel.value=WH.src==='live'?'live':String(d.cur)}
 function openWheel(step){WH.step=!!step;WH.names=wheelNames();$('#wheelTtl').textContent=step?'🎡 من تتوقّع الخطوة التالية؟':'🎡 عجلة الأسماء';$('#wheelStepRow').classList.add('hidden');wheelSrcTxt();$('#wheelRes').textContent=WH.names.length?'':(WH.src==='live'?'':'لا توجد أسماء بعد — اضغطي «✏️ أسماء الفصل» واكتبيها مرة واحدة');$('#wheelOv').classList.remove('hidden');drawWheel()}
 function drawWheel(){const cv=$('#wheelCv'),g=cv.getContext('2d'),W2=cv.width,R=W2/2-14,c=W2/2,N=WH.names;g.clearRect(0,0,W2,W2);
  if(!N.length){g.fillStyle='#6b7588';g.font='bold 34px Tahoma';g.textAlign='center';g.fillText('لا توجد أسماء',c,c);return}
@@ -3470,7 +3471,7 @@ $('#wheelSpin').onclick=()=>{if(WH.spin)return;WH.names=wheelNames();if(!WH.name
  $('#clsDel').onclick=()=>{const c=ED.list[ED.cur];if(!c)return;if((c.names||[]).length&&!confirm('حذف فصل «'+(c.n||'بدون اسم')+'» وأسمائه؟'))return;ED.list.splice(ED.cur,1);ED.cur=Math.max(0,ED.cur-1);edShow()};
  $('#namesSave').onclick=()=>{edStore();ED.list=ED.list.filter(c=>c.n||(c.names||[]).length);ED.list.forEach((c,i)=>{if(!c.n)c.n='فصل '+dg(i+1)});if(ED.cur>=ED.list.length)ED.cur=0;clsSave(ED);hideO('namesOv');const c=ED.list[ED.cur];toast(c?'حُفظ فصل '+c.n+' ('+dg(c.names.length)+' طالبة) ✓':'حُفظ ✓');
   if(!$('#wheelOv').classList.contains('hidden')){WH.ex.clear();WH.names=wheelNames();wheelSrcTxt();$('#wheelRes').textContent='';drawWheel()}};
- $('#wheelCls').onchange=()=>{const d=clsData();d.cur=+$('#wheelCls').value;store.set('mb_classes',d);WH.ex.clear();WH.names=wheelNames();$('#wheelRes').textContent='';drawWheel()};
+ $('#wheelCls').onchange=()=>{const v=$('#wheelCls').value;if(v==='live')store.set('mb_wsrc','live');else{store.set('mb_wsrc','cls');const d=clsData();d.cur=+v;store.set('mb_classes',d)}wheelSrcTxt();WH.ex.clear();WH.names=wheelNames();$('#wheelRes').textContent='';drawWheel()};
  /* timer */
  const TM={tot:120,left:120,end:0,run:false,iv:null,done:false};
  const mmss=s=>{s=Math.max(0,Math.ceil(s));return dg(String(Math.floor(s/60)).padStart(2,'0'))+':'+dg(String(s%60).padStart(2,'0'))};
