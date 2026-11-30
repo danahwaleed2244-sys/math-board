@@ -384,9 +384,9 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
 <div id="app">
   <div id="header">
     <span class="ttl">📐 سبورة الرياضيات</span>
-    <span class="who" id="hdrWho">المعلمة: لطفيه عبدالغني الطلحي</span>
+    <span class="who" id="hdrWho"></span>
     <span class="sp"></span>
-    <span class="sch" id="hdrSch">متوسطة السيل الصغير</span>
+    <span class="sch" id="hdrSch"></span>
   </div>
   <div id="toolbar">
     <div class="group" id="tools"></div>
@@ -747,6 +747,12 @@ details.lab .seg button{font-size:12.5px;padding:6px 8px}
 </div>
 
 
+<div id="welOv" class="ovl cto hidden"><div class="ctbox" style="width:min(460px,94vw)"><div style="font-size:44px">👋</div><div class="dh">أهلاً بكِ في سبورة الرياضيات</div>
+  <div class="muted" style="margin:6px 0 10px">اكتبي اسمك واسم مدرستك ليظهرا في أعلى السبورة وعند الطالبات وفي الشهادات. يمكنك تغييرهما لاحقاً من «بيانات المعلمة» في الإعدادات.</div>
+  <div class="clsRow"><label style="min-width:80px">اسم المعلمة</label><input id="welT" maxlength="40" placeholder="مثل: نورة محمد العتيبي"></div>
+  <div class="clsRow"><label style="min-width:80px">المدرسة</label><input id="welS" maxlength="40" placeholder="مثل: المتوسطة الأولى"></div>
+  <div class="ctrow"><button class="primary" id="welGo" style="width:auto;padding:10px 30px">ابدئي ✓</button><button class="btn2" id="welSkip">لاحقاً</button></div>
+  <div class="muted small">إذا سبق أن سجّلتِ الدخول بحساب Google على جهاز آخر، سيظهر اسمك تلقائياً بعد تسجيل الدخول.</div></div></div>
 <!-- ===== Class tools ===== -->
 <div id="ctMenu" class="hidden"><div class="ctm">
   <button data-ct="wheel">🎡 <b>عجلة الأسماء</b><small>اختيار طالبة عشوائياً</small></button>
@@ -1000,7 +1006,7 @@ const THEMES={
 };
 
 const S={pages:[newPage('coord')],cur:0,tool:'pen',color:'#1d2433',width:4,snap:true,autoLabel:true,showCoords:false,fill:true,arNum:true,arSym:true,
- G:40,panX:0,panY:0,theme:'white',tTab:'rot',rotDir:'ccw',shapeKind:'tri',meas:false,tName:'لطفيه عبدالغني الطلحي',sName:'متوسطة السيل الصغير',sel:-1,polyDraft:null,hover:null,stamp:null,anim:null};
+ G:40,panX:0,panY:0,theme:'white',tTab:'rot',rotDir:'ccw',shapeKind:'tri',meas:false,tName:'',sName:'',sel:-1,polyDraft:null,hover:null,stamp:null,anim:null};
 function newPage(bg,sc){return {bg:bg||'grid',sc:sc||1,items:[],undo:[],redo:[]}}
 const page=()=>S.pages[S.cur];
 
@@ -3028,7 +3034,7 @@ $('#turnEnd').onclick=()=>{if(!DV)return;page().items.forEach(i=>delete i.b);con
 
 /* --- subscriptions --- */
 function viewLab(uid){if(!DB||!uid||RS.view===uid)return;RS.view=uid;if(RS.unsubL)RS.unsubL();if(RS.unsubS)RS.unsubS();RS.lab=null;RS.sessions=[];RS.loaded=false;RS.exp=null;RS.edit=false;
- RS.unsubL=DB.doc(labPath(uid)).onSnapshot(sn=>{RS.lab=sn.exists?sn.data():null;if(uid===UID&&sn.exists)RS.myLab=RS.lab;if(uid===UID)clsPull(RS.lab);renderRS()},e=>console.warn(e));
+ RS.unsubL=DB.doc(labPath(uid)).onSnapshot(sn=>{RS.lab=sn.exists?sn.data():null;if(uid===UID&&sn.exists)RS.myLab=RS.lab;if(uid===UID){clsPull(RS.lab);if(RS.lab&&!S.tName&&RS.lab.tName){S.tName=cleanS(RS.lab.tName,40);if(!S.sName&&RS.lab.sName)S.sName=cleanS(RS.lab.sName,40);save();updateUI();try{welCheck()}catch(e){}}else if(S.tName&&(!RS.lab||!RS.lab.tName))saveLab({})}renderRS()},e=>console.warn(e));
  RS.unsubS=DB.collection(labPath(uid)+'/sessions').onSnapshot(q=>{RS.sessions=q.docs.map(d=>Object.assign({id:d.id},d.data()));RS.loaded=true;renderRS();try{renderHonor()}catch(e){}},e=>{RS.loaded=true;renderRS()});renderRS()}
 let labsUnsub=null;function watchLabs(){if(!DB||labsUnsub)return;labsUnsub=DB.collection('labs').onSnapshot(q=>{RS.labs=q.docs.map(d=>Object.assign({id:d.id},d.data()));
  if(!RS.view||(RS.view===UID&&!RS.lab&&RS.labs.length&&!RS.labs.some(l=>l.id===UID)))viewLab(RS.labs.length===1?RS.labs[0].id:(RS.view||UID));renderRS()},e=>{})}
@@ -3533,6 +3539,14 @@ $('#wheelSpin').onclick=()=>{if(WH.spin)return;WH.names=wheelNames();if(!WH.name
 })();
 function logLocal(){try{const es={};let any=false;for(const pl of T.players.values()){if(pl.demo||(T.only&&T.only.length&&!T.only.includes(pl.key)))continue;any=true;const r=T.sent.indexOf(pl.key);es[pl.key]={n:pl.n,a:pl.a,ok:pl.ok===true?1:pl.ok===false?0:null,rank:r>=0?r+1:0,sec:pl.sentAt&&T.started?Math.round((pl.sentAt-T.started)/1000):0}}
  if(!any)return;const L=(store.get('mb_log',[])||[]).filter(x=>x.g!==T.g);L.push({g:T.g,date:T.started||Date.now(),kind:T.kind,entries:es});store.set('mb_log',L.slice(-300))}catch(e){}}
+
+/* first-run: ask the teacher for her own name and school (so a colleague never sees another teacher's name) */
+(function(){const ov=$('#welOv');
+ window.welCheck=function(){if(S.student||S.tName){ov.classList.add('hidden');return}if(sessionStorage.getItem('mb_welSkip'))return;$('#welT').value='';$('#welS').value=S.sName||'';ov.classList.remove('hidden');setTimeout(()=>$('#welT').focus(),150)};
+ ['#welT','#welS'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#welGo').click()}));
+ $('#welGo').onclick=()=>{const t=cleanS($('#welT').value,40).trim(),s=cleanS($('#welS').value,40).trim();if(!t){$('#welT').focus();$('#welT').style.borderColor='#e2493a';return}S.tName=t;S.sName=s;save();updateUI();ov.classList.add('hidden');try{if(teacherReady())saveLab({})}catch(e){}toast('أهلاً أ. '+t+' 🌷')};
+ $('#welSkip').onclick=()=>{try{sessionStorage.setItem('mb_welSkip','1')}catch(e){}ov.classList.add('hidden')};
+ setTimeout(()=>{try{welCheck()}catch(e){}},900)})();
 /* ================= FIREBASE MODE (GitHub link) ================= */
 const FBCFG={apiKey:"AIzaSyB1n24itZDfecT1iM4_YpQ8xfJxReoZg3k",authDomain:"math-board-55cd2.firebaseapp.com",projectId:"math-board-55cd2",storageBucket:"math-board-55cd2.firebasestorage.app",messagingSenderId:"80293329573",appId:"1:80293329573:web:ce4253f4563514e1096b4c"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
